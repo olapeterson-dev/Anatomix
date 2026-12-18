@@ -30,7 +30,7 @@ header{display:grid;grid-template-columns:248px minmax(0,1fr) 372px;align-items:
 #hits em{display:block;color:var(--mute);line-height:1.3}
 #hits p{margin:0;padding:10px 24px;color:var(--mute)}
 
-main{flex:1;display:grid;grid-template-columns:248px minmax(0,1fr) 372px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:var(--lw,248px) minmax(0,1fr) var(--rw,372px);min-height:0;transition:grid-template-columns .25s cubic-bezier(.3,.8,.3,1)}
 #systems{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between}
 #syslist{padding:14px 0}
 .sys{display:flex;align-items:center;position:relative}
@@ -113,7 +113,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:0;backg
 #load i{display:block;height:100%;width:0;background:var(--red)}
 #load small{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 
-#panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+#panel{position:relative;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+#systems{position:relative}
 #grip{display:none}
 #info{padding:26px 24px 40px}
 #info h1{font-size:29px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance;hyphens:auto}
@@ -153,7 +154,26 @@ dialog::backdrop{background:#0007}
 dialog h2{margin:0;font-size:24px}
 .solid{background:var(--ink);color:var(--panel);padding:10px 20px;border-radius:0}
 
-@media (max-width:1180px){header,main{grid-template-columns:212px minmax(0,1fr) 320px}.brand{padding:0 18px}.sys .nm{padding-left:18px}.tools{padding-inline:18px}#info{padding-inline:20px}#q,#hits button{padding-inline:20px}.sys .tg{margin-right:6px}}
+/* infällbara paneler */
+.fold{display:flex;align-items:center;justify-content:flex-end;width:100%;height:44px;padding:0 20px;border-bottom:1px solid var(--line);color:var(--mute)}
+#rfold{justify-content:flex-start}
+.fold svg{width:8px;height:12px;stroke:currentColor;stroke-width:1.6;fill:none}
+.fold:hover{color:var(--ink);background:var(--wash)}
+#ptitle{display:none}
+body.lclosed main{--lw:52px!important}
+body.lclosed #systems{overflow:hidden;justify-content:flex-start}
+body.lclosed #lfold{justify-content:center;padding:0}
+body.lclosed #lfold svg,body.rclosed #rfold svg{transform:scaleX(-1)}
+body.lclosed .sys .nm{font-size:0;justify-content:center;padding:5px 0;gap:0}
+body.lclosed .sys .nm i{width:14px;height:14px}
+body.lclosed .sys .tg,body.lclosed .tools{display:none}
+body.rclosed main{--rw:52px!important}
+body.rclosed #panel{overflow:hidden}
+body.rclosed #rfold{justify-content:center;padding:0}
+body.rclosed #info{display:none}
+body.rclosed #ptitle{display:block;writing-mode:vertical-rl;width:100%;padding:18px 0;font-weight:600;font-size:16px;text-align:left;white-space:nowrap}
+body.rclosed #ptitle:hover{color:var(--red)}
+@media (max-width:1180px){header{grid-template-columns:212px minmax(0,1fr) 320px}main{--lw:212px;--rw:320px}.brand{padding:0 18px}.sys .nm{padding-left:18px}.tools{padding-inline:18px}#info{padding-inline:20px}#q,#hits button{padding-inline:20px}.sys .tg{margin-right:6px}}
 @media (max-width:900px){
   header{grid-template-columns:auto minmax(0,1fr);height:auto}
   .brand{height:52px;padding:0 8px 0 16px}
@@ -170,7 +190,10 @@ dialog h2{margin:0;font-size:24px}
   #stage{position:absolute;inset:47px 0 34%}
   #panel{position:absolute;z-index:5;left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);height:34%;transition:height .3s cubic-bezier(.3,.8,.3,1);padding-top:22px}
   #panel.up{height:78%}
-  #grip{display:block;position:absolute;top:0;left:0;right:0;height:26px}
+  #panel.down{height:64px;overflow:hidden}
+  body.mdown #stage{bottom:64px}
+  .fold{display:none}body.rclosed #ptitle{display:none}body.rclosed #info{display:block}
+  #grip{display:block;position:absolute;top:0;left:0;right:0;height:34px;touch-action:none;cursor:ns-resize}
   #grip::after{content:"";position:absolute;left:50%;top:9px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
   #info{padding:8px 16px 32px}#info h1{font-size:25px}#info .lat{font-size:19px}
   #sexbox{left:12px;bottom:12px}#sexbox button{min-width:64px}

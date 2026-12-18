@@ -44,12 +44,13 @@ function info() {
     SUBS.forEach(s => { if (st.on.has(s.sys) && sexOk(s) && s.rg & m) (seen[s.sys] ??= new Set()).add(s.i); });
     const body = st.reg === 'kropp';
     el.innerHTML = `<h1>${q.n}</h1><p class="lat la" lang="la">${q.l}</p>${REG[st.reg].side ? `<p class="where">${sideTxt(st.side)[0].toUpperCase() + sideTxt(st.side).slice(1)}</p>` : ''}
-      <p class="d">${body ? `Klicka på en kroppsdel för att gå närmare. Scrolla för att zooma dit du pekar, dra för att flytta och högerklicka och dra för att vrida.` : q.d}</p>
+      <p class="d">${body ? (matchMedia('(hover:none)').matches ? `Tryck på en kroppsdel för att gå närmare. Dra med ett finger för att flytta, nyp för att zooma och vrid med två fingrar.` : `Klicka på en kroppsdel för att gå närmare. Scrolla för att zooma dit du pekar, dra för att flytta och högerklicka och dra för att vrida.`) : q.d}</p>
       ${body ? tryList() : ''}
       ${q.sub ? `<div class="places">${q.sub.map(r => `<button data-go="${r}">${REG[r].n}</button>`).join('')}</div>` : ''}
       ${sysOn.filter(k => seen[k]).map(k => { const L = [...seen[k]]; return `<h2>${SYS[k].n} <small>${L.length}</small></h2>${list(L, body || L.length > 24)}`; }).join('')}`;
   }
   $('#panel').scrollTop = 0;
+  $('#ptitle').textContent = $('#info h1')?.textContent || '';
 }
 function list(L, fold) {
   const li = i => `<li><button data-open="${i}">${esc(ITEMS[i].n)}<em lang="la">${esc(ITEMS[i].l)}</em></button></li>`;
@@ -74,7 +75,29 @@ const up = () => { if (st.sel) { st.sel = null; st.iso = st.att = st.xr = false;
 $('#back').onclick = up;
 $('#crumbs').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.r) go(b.dataset.r); };
 $('#about').onclick = () => $('#dlg').showModal();
-$('#grip').onclick = () => $('#panel').classList.toggle('up');
+// mobil: dra panelen upp eller ned (tre lägen), eller tryck för att växla
+{
+  const grip = $('#grip'), p = $('#panel'); let y0 = null;
+  const now = () => p.classList.contains('up') ? 'up' : p.classList.contains('down') ? 'down' : 'mid';
+  const set = s => { p.classList.toggle('up', s === 'up'); p.classList.toggle('down', s === 'down'); document.body.classList.toggle('mdown', s === 'down'); };
+  grip.addEventListener('pointerdown', e => { y0 = e.clientY; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointerup', e => {
+    if (y0 == null) return; const dy = e.clientY - y0, c = now(); y0 = null;
+    if (dy < -25) set(c === 'down' ? 'mid' : 'up'); else if (dy > 25) set(c === 'up' ? 'mid' : 'down'); else set(c === 'mid' ? 'up' : 'mid');
+  });
+  grip.addEventListener('pointercancel', () => y0 = null);
+}
+// dator: fäll in menyn till vänster och panelen till höger
+function foldPanel(side, closed) {
+  document.body.classList.toggle(side + 'closed', closed);
+  const b = $('#' + side + 'fold'); b.setAttribute('aria-expanded', !closed);
+  b.setAttribute('aria-label', (closed ? 'Visa ' : 'Dölj ') + (side === 'l' ? 'systemmenyn' : 'informationspanelen'));
+  try { localStorage.setItem('anatomix-fold-' + side, closed ? '1' : ''); } catch {}
+}
+$('#lfold').onclick = () => foldPanel('l', !document.body.classList.contains('lclosed'));
+$('#rfold').onclick = () => foldPanel('r', !document.body.classList.contains('rclosed'));
+$('#ptitle').onclick = () => foldPanel('r', false);
+try { for (const s of ['l', 'r']) if (localStorage.getItem('anatomix-fold-' + s)) foldPanel(s, true); } catch {}
 $('#info').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) go(d.go);

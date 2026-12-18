@@ -20,6 +20,7 @@
 </header>
 <main>
   <aside id="systems" aria-label="Visa system">
+    <button class="fold" id="lfold" aria-expanded="true" aria-label="Dölj systemmenyn"><svg viewBox="0 0 8 12"><path d="M6.5 1L1.5 6l5 5"/></svg></button>
     <div id="syslist"></div>
     <div class="tools">
       <div class="layer" id="layerbox">
@@ -53,7 +54,7 @@
     <div id="restore" hidden><span></span><button>Visa allt igen</button></div>
     <div id="load"><p>Hämtar kroppen</p><div><i></i></div><small>0 %</small></div>
   </section>
-  <aside id="panel" aria-live="polite"><button id="grip" aria-label="Fäll ut eller ihop informationen"></button><div id="info"></div></aside>
+  <aside id="panel"><button id="grip" aria-label="Dra upp eller ned informationen"></button><button class="fold" id="rfold" aria-expanded="true" aria-label="Dölj informationspanelen"><svg viewBox="0 0 8 12"><path d="M1.5 1l5 5-5 5"/></svg></button><button id="ptitle" aria-label="Visa informationspanelen"></button><div id="info" aria-live="polite"></div></aside>
 </main>
 <dialog id="dlg">
   <h2>Om modellen</h2>

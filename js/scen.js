@@ -1,4 +1,25 @@
-export const WARP = `
+'use strict';
+// Anatomix – Tillstånd, 3D-scen och shaders (inklusive omformningen man/kvinna i warp).
+// Filerna delar på samma globala variabler och laddas i ordning av js/main.js.
+
+/* ---------- Tillstånd ---------- */
+
+let A, ITEMS, byName = {}, SUBS = [];           // atlas, poster, alla delar
+const G = {};                                   // laddad geometri per system
+const st = { on:new Set(['musk','skel']), solo:'musk', sex:'m', sexT:0, sexV:0, reg:'kropp', side:0, sel:null, layer:1, iso:false, att:false, xr:false, hid:new Set(), lab:'sv' };
+let free = false, dirty = true, animating = 0, stillAt = 0, settled = false;
+
+/* ---------- Scen ---------- */
+
+const canvas = $('#c');
+const R = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+R.outputColorSpace = THREE.LinearSRGBColorSpace;      // shadern gör egen gammakorrektion
+R.setClearColor(0, 0);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .05, 12);
+let W = 1, H = 1;
+const U = { uSex:{value:0}, uBg:{value:new THREE.Color()}, uSel:{value:new THREE.Color()}, uKey:{value:new THREE.Vector3()}, uDark:{value:0} };
+
+const WARP = `
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 warp(vec3 p,float s,float skin){
   if(s<=0.)return p;
@@ -18,7 +39,7 @@ vec3 warp(vec3 p,float s,float skin){
   z+=.062*g;y-=.012*g;x+=.006*g;
   return vec3(sg*x,y,z)*vec3(.94);
 }`;
-export const VERT = `
+const VERT = `
 precision highp float;precision highp sampler2D;
 attribute float sid;attribute vec2 aw;
 uniform sampler2D tState,tCol,tAxis;uniform float uMir,uSex,uN,uPass,uBase,uSkin,uLift;
@@ -38,7 +59,7 @@ void main(){
   float id=uBase+float(i)*2.+float(k)+1.;vId=vec3(mod(id,256.),mod(floor(id/256.),256.),floor(id/65536.))/255.;
   vW=mix(p,vW,uSex);gl_Position=projectionMatrix*viewMatrix*vec4(vW+normalize(cameraPosition-vW)*uLift,1.);
 }`;
-export const FRAG = `
+const FRAG = `
 precision highp float;
 uniform float uPass,uSkin,uMusc,uDark;uniform vec3 uBg,uSel,uKey;
 varying vec3 vP,vN,vW;varying vec2 vA;varying vec4 vS;varying vec3 vC,vC2;varying vec4 vF;varying vec3 vId;
@@ -78,8 +99,8 @@ void main(){
 }`;
 
 /* Samma omformning i JS, för kamera och träffpunkter */
-export const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-export function warp(p, s) {
+const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function warp(p, s) {
   if (!s) return p;
   let x = Math.abs(p[0]), y = p[1], z = p[2], sg = p[0] < 0 ? -1 : 1;
   let f = 1 - .10 * sst(1.14, 1.32, y); f -= .09 * sst(.98, 1.07, y) * sst(1.2, 1.1, y); f += .075 * sst(.70, .88, y) * sst(1.02, .93, y) + .06 * sst(1.44, 1.5, y) - .03 * sst(.5, .2, y);

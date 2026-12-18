@@ -1,14 +1,16 @@
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+'use strict';
+// Anatomix – Innehåll: system, kroppsregioner, nervnamn, sökord och färger.
+// Filerna delar på samma globala variabler och laddas i ordning av js/main.js.
 
-export const $ = s => document.querySelector(s);
-export const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const small = () => innerWidth <= 900;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const small = () => innerWidth <= 900;
 
 /* ---------- Innehåll ---------- */
 
 // System i den ordning de visas. `with` slås på tillsammans, `ctx` visas som genomskinlig omgivning.
-export const SYS = {
+const SYS = {
   hud:   {n:'Hud och hår',          c:'#d3a184'},
   musk:  {n:'Muskler',              c:'#a83f34', with:['skel']},
   fascia:{n:'Fascior',c:'#cfc4ae', with:['musk','skel']},
@@ -25,7 +27,7 @@ export const SYS = {
 };
 
 // c = mitt [|x|, höjd, djup], h/w = halva höjden/bredden som ska få plats, i meter
-export const REG = {
+const REG = {
   kropp:    {n:'Kroppen', l:'Corpus humanum', c:[0,.875,0], h:.93, w:.42, sub:['huvudhals','bal','arm','ben']},
   huvudhals:{n:'Huvud och hals', l:'Caput et collum', up:'kropp', c:[0,1.57,0], h:.205, w:.16, az:-28, sub:['huvud','hals'], d:'Här samlas hjärnan, sinnesorganen och de flesta kranialnerverna. Halsen är passagen för luft, mat, blod och nervsignaler.'},
   bal:      {n:'Bålen', l:'Truncus', up:'kropp', c:[0,1.12,0], h:.37, w:.24, sub:['brost','buk','backen'], d:'Bålen bär upp kroppen och skyddar de inre organen. Ryggraden är dess stomme.'},
@@ -47,12 +49,12 @@ export const REG = {
   underben: {n:'Underbenet', l:'Crus', up:'ben', c:[.08,.255,0], h:.21, w:.1, side:1, d:'Vaden trycker ifrån mot marken, framsidans muskler lyfter foten. Skenbenet bär nästan hela vikten.'},
   fot:      {n:'Foten', l:'Pes', up:'ben', c:[.083,.06,.045], h:.085, w:.13, side:1, az:-48, el:22, d:'26 ben bildar valv som fjädrar vid varje steg. Fotleden rör foten upp och ned, fotroten vrider den.'},
 };
-export const MAIN = ['huvudhals','bal','arm','ben'];
+const MAIN = ['huvudhals','bal','arm','ben'];
 
-export const NERVE = [['facialis','Ansiktsnerven (VII)'],['mandibularis','Trillingnerven (V)'],['mylohyoideus','Trillingnerven (V)'],['oculomotorius','Ögonrörelsenerven (III)'],['trochlearis','Trokleanerven (IV)'],['abducens','Abducensnerven (VI)'],['hypoglossus','Tungrörelsenerven (XII)'],['vagus','Vagusnerven (X)'],['laryngeus','Vagusnerven (X)'],['glossopharyngeus','Tung-svalgnerven (IX)'],['accessorius','Accessoriusnerven (XI)'],['axillaris','Axillarisnerven'],['musculocutaneus','Musculocutaneusnerven'],['radialis','Radialisnerven'],['interosseus posterior','Radialisnerven'],['medianus','Medianusnerven'],['interosseus anterior','Medianusnerven'],['ulnaris','Ulnarisnerven'],['femoralis','Femoralisnerven'],['obturatorius','Obturatoriusnerven'],['gluteus','Sätets nerver'],['ischiadicus','Ischiasnerven'],['plantaris','Fotsulans nerver'],['tibialis','Tibialisnerven'],['fibularis','Peroneusnerven'],['pudendus','Pudendusnerven'],['intercostales','Revbensnerverna'],['subscapular','Armnervflätan'],['suprascapularis','Armnervflätan'],['pectoral','Armnervflätan'],['thoracodorsalis','Armnervflätan'],['thoracicus longus','Armnervflätan'],['dorsalis scapulae','Armnervflätan'],['subclavius','Armnervflätan']];
-export const ALIAS = {quadriceps:['Raka lårmuskeln','Yttre lårmuskeln','Inre lårmuskeln','Mellersta lårmuskeln'],hamstring:['Tvåhövdade lårmuskeln','Halvsenmuskeln','Halvhinnemuskeln'],akilles:['Hälsenan'],achilles:['Hälsenan'],ischias:['Ischiasnerven'],sexpack:['Raka bukmuskeln'],rotatorkuff:['Övre skulderkamsmuskeln','Nedre skulderkamsmuskeln','Lilla rundmuskeln','Underskulderbladsmuskeln'],iliopsoas:['Stora ländmuskeln (psoas)','Tarmbensmuskeln'],korsband:['Främre korsbandet','Bakre korsbandet'],'diskbråck':['Mellankotskivor'],'magmuskel':['Raka bukmuskeln'],'vad':['Vadmuskeln','Sulamuskeln'],'rumpa':['Stora sätesmuskeln'],trapezius:['Kappmuskeln'],'hjärta':['Vänster kammare','Höger kammare','Vänster förmak','Höger förmak'],'lunga':['Höger lunga','Vänster lunga'],'peroneus':['Peroneusnerven','Långa vadbensmuskeln','Korta vadbensmuskeln'],'hjärna':['Pannloben','Hjässloben','Tinningloben','Nackloben','Lillhjärnan'],pulsåder:['Aorta','Gemensamma halsartären','Strålbensartären'],'karpaltunnel':['Medianusnerven','Handledens senband'],'menisk':['Inre menisken','Yttre menisken']};
+const NERVE = [['facialis','Ansiktsnerven (VII)'],['mandibularis','Trillingnerven (V)'],['mylohyoideus','Trillingnerven (V)'],['oculomotorius','Ögonrörelsenerven (III)'],['trochlearis','Trokleanerven (IV)'],['abducens','Abducensnerven (VI)'],['hypoglossus','Tungrörelsenerven (XII)'],['vagus','Vagusnerven (X)'],['laryngeus','Vagusnerven (X)'],['glossopharyngeus','Tung-svalgnerven (IX)'],['accessorius','Accessoriusnerven (XI)'],['axillaris','Axillarisnerven'],['musculocutaneus','Musculocutaneusnerven'],['radialis','Radialisnerven'],['interosseus posterior','Radialisnerven'],['medianus','Medianusnerven'],['interosseus anterior','Medianusnerven'],['ulnaris','Ulnarisnerven'],['femoralis','Femoralisnerven'],['obturatorius','Obturatoriusnerven'],['gluteus','Sätets nerver'],['ischiadicus','Ischiasnerven'],['plantaris','Fotsulans nerver'],['tibialis','Tibialisnerven'],['fibularis','Peroneusnerven'],['pudendus','Pudendusnerven'],['intercostales','Revbensnerverna'],['subscapular','Armnervflätan'],['suprascapularis','Armnervflätan'],['pectoral','Armnervflätan'],['thoracodorsalis','Armnervflätan'],['thoracicus longus','Armnervflätan'],['dorsalis scapulae','Armnervflätan'],['subclavius','Armnervflätan']];
+const ALIAS = {quadriceps:['Raka lårmuskeln','Yttre lårmuskeln','Inre lårmuskeln','Mellersta lårmuskeln'],hamstring:['Tvåhövdade lårmuskeln','Halvsenmuskeln','Halvhinnemuskeln'],akilles:['Hälsenan'],achilles:['Hälsenan'],ischias:['Ischiasnerven'],sexpack:['Raka bukmuskeln'],rotatorkuff:['Övre skulderkamsmuskeln','Nedre skulderkamsmuskeln','Lilla rundmuskeln','Underskulderbladsmuskeln'],iliopsoas:['Stora ländmuskeln (psoas)','Tarmbensmuskeln'],korsband:['Främre korsbandet','Bakre korsbandet'],'diskbråck':['Mellankotskivor'],'magmuskel':['Raka bukmuskeln'],'vad':['Vadmuskeln','Sulamuskeln'],'rumpa':['Stora sätesmuskeln'],trapezius:['Kappmuskeln'],'hjärta':['Vänster kammare','Höger kammare','Vänster förmak','Höger förmak'],'lunga':['Höger lunga','Vänster lunga'],'peroneus':['Peroneusnerven','Långa vadbensmuskeln','Korta vadbensmuskeln'],'hjärna':['Pannloben','Hjässloben','Tinningloben','Nackloben','Lillhjärnan'],pulsåder:['Aorta','Gemensamma halsartären','Strålbensartären'],'karpaltunnel':['Medianusnerven','Handledens senband'],'menisk':['Inre menisken','Yttre menisken']};
 
-export function tint(p, it, sys) {
+function tint(p, it, sys) {
   const m = p.mt || '', L = p.l || '';
   if (sys === 'musk') return m === 'Tendon' ? '#ddd1bb' : 0;
   if (sys === 'skel') return m === 'Teeth' ? '#f1ece0' : m === 'Cartilage' ? '#bccac8' : '#e2d2b0';
@@ -72,67 +74,4 @@ export function tint(p, it, sys) {
   if (sys === 'lymf') return it.n === 'Mjälten' ? '#7d3440' : it.n === 'Brässen' ? '#d6a997' : it.n === 'Halsmandeln' ? '#c97a72' : '#6f9d5f';
   if (sys === 'hud') return it.n === 'Hår och ögonbryn' ? '#4a372b' : it.n === 'Naglar' ? '#e6c3b4' : '#d8a88d';
   return '#ccc';
-}
-
-/* ---------- Tillstånd ---------- */
-
-export const data = { A: null, ITEMS: null, byName: {}, SUBS: [] };   // atlas, poster, alla delar
-export const G = {};                                                   // laddad geometri per system
-export const st = { on:new Set(['musk','skel']), solo:'musk', sex:'m', sexT:0, sexV:0, reg:'kropp', side:0, sel:null, layer:1, iso:false, att:false, xr:false, hid:new Set(), lab:'sv' };
-export const flags = { free: false, dirty: true, animating: 0, stillAt: 0, settled: false };
-
-export const bit = r => { const i = data.A.reg.indexOf(r); return i < 0 ? 0 : 1 << i; };
-export const maskOf = r => r === 'kropp' ? ~0 : REG[r].sub ? REG[r].sub.reduce((a, b) => a | bit(b), 0) : bit(r);
-export const sexOk = s => !s.x || s.x === st.sex;
-export const inReg = (s, k) => st.reg === 'kropp' || ((s.rg & maskOf(st.reg)) && (!REG[st.reg].side || !s.m || k === st.side));
-export const EYE = /^(Sclera|Iris)/;
-export const GLASS = s => /^(Cornea|Corpus vitreum|Camera anterior|Segmentum|Pleura|Omentum|Mesocolon|Dura mater spinalis)/.test(s.l);
-
-/* ---------- Laddning ---------- */
-
-const loading = {};
-let gotBytes = 0, wantBytes = 0;
-let onBuild = null, onApply = null;
-
-export function initData({ build, apply }) {
-  onBuild = build;
-  onApply = apply;
-}
-
-export async function loadAtlas() {
-  const A = await (await fetch('data/atlas.json')).json();
-  data.A = A;
-  data.ITEMS = A.items;
-  data.ITEMS.forEach((it, i) => data.byName[it.n] = i);
-  let g = 0;
-  for (const k in A.files) if (k !== 'fasten') A.files[k].p.forEach(s => { s.sys = k; s.gid = g++; data.SUBS.push(s); });
-  wantBytes = A.files.skel.z + A.files.musk.z + A.files.sinne.z;
-}
-
-function progress() {
-  const p = Math.min(1, gotBytes / wantBytes);
-  $('#load i').style.width = p * 100 + '%'; $('#load small').textContent = Math.round(p * 100) + ' %';
-}
-
-export function fetchSys(k, count) {
-  return loading[k] ??= (async () => {
-    document.querySelector(`.sys[data-k=${k}]`)?.classList.add('wait');
-    const res = await fetch(`data/${k}.bin`); if (!res.ok) throw Error(`${k}: ${res.status}`);
-    const rd = res.body.getReader(), parts = []; let n = 0;
-    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; if (count) { gotBytes += value.length; progress(); } }
-    let raw = new Uint8Array(await new Blob(parts).arrayBuffer());
-    if (raw[0] === 31 && raw[1] === 139) raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    await MeshoptDecoder.ready;
-    const F = data.A.files[k], h = new Uint32Array(raw.buffer.slice(0, 8)), V = new Uint8Array(F.nv * 8), I = new Uint8Array(F.nt * 12);
-    MeshoptDecoder.decodeVertexBuffer(V, F.nv, 8, raw.subarray(8, 8 + h[0]));
-    MeshoptDecoder.decodeIndexBuffer(I, F.nt * 3, 4, raw.subarray(8 + h[0], 8 + h[0] + h[1]));
-    onBuild(k, new Uint16Array(V.buffer), new Uint32Array(I.buffer));
-    document.querySelector(`.sys[data-k=${k}]`)?.classList.remove('wait');
-    onApply();
-  })().catch(e => { delete loading[k]; document.querySelector(`.sys[data-k=${k}]`)?.classList.remove('wait'); console.error(e); throw e; });
-}
-
-export function need() {
-  const w = [...st.on]; if (!['musk', 'hud', 'skel'].some(k => st.on.has(k))) w.push('hud', 'skel'); if (st.on.has('musk') || st.on.has('hud')) w.push('sinne');
-  w.forEach(k => fetchSys(k).catch(() => { const l = $('#restore'); l.hidden = false; l.firstElementChild.textContent = `${SYS[k].n} kunde inte hämtas.`; }));
 }

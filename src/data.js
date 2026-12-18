@@ -1,3 +1,5 @@
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -104,7 +106,7 @@ export async function loadAtlas() {
   data.ITEMS.forEach((it, i) => data.byName[it.n] = i);
   let g = 0;
   for (const k in A.files) if (k !== 'fasten') A.files[k].p.forEach(s => { s.sys = k; s.gid = g++; data.SUBS.push(s); });
-  wantBytes = (A.files.skel.z + A.files.musk.z + A.files.sinne.z) * 4 / 3;
+  wantBytes = A.files.skel.z + A.files.musk.z + A.files.sinne.z;
 }
 
 function progress() {
@@ -115,12 +117,16 @@ function progress() {
 export function fetchSys(k, count) {
   return loading[k] ??= (async () => {
     document.querySelector(`.sys[data-k=${k}]`)?.classList.add('wait');
-    const res = await fetch(`data/${k}.json`); if (!res.ok) throw Error(`${k}: ${res.status}`);
+    const res = await fetch(`data/${k}.bin`); if (!res.ok) throw Error(`${k}: ${res.status}`);
     const rd = res.body.getReader(), parts = []; let n = 0;
     for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; if (count) { gotBytes += value.length; progress(); } }
-    const b64 = JSON.parse(await new Blob(parts).text()).gzip_base64, str = atob(b64), gz = new Uint8Array(str.length);
-    for (let i = 0; i < gz.length; i++) gz[i] = str.charCodeAt(i);
-    onBuild(k, new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
+    let raw = new Uint8Array(await new Blob(parts).arrayBuffer());
+    if (raw[0] === 31 && raw[1] === 139) raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    await MeshoptDecoder.ready;
+    const F = data.A.files[k], h = new Uint32Array(raw.buffer.slice(0, 8)), V = new Uint8Array(F.nv * 8), I = new Uint8Array(F.nt * 12);
+    MeshoptDecoder.decodeVertexBuffer(V, F.nv, 8, raw.subarray(8, 8 + h[0]));
+    MeshoptDecoder.decodeIndexBuffer(I, F.nt * 3, 4, raw.subarray(8 + h[0], 8 + h[0] + h[1]));
+    onBuild(k, new Uint16Array(V.buffer), new Uint32Array(I.buffer));
     document.querySelector(`.sys[data-k=${k}]`)?.classList.remove('wait');
     onApply();
   })().catch(e => { delete loading[k]; document.querySelector(`.sys[data-k=${k}]`)?.classList.remove('wait'); console.error(e); throw e; });

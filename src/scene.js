@@ -26,26 +26,23 @@ function weld(p, n, subs, x) {   // jämna normaler över skarvarna mellan huden
   for (const q of subs) for (let i = q.v0 * 3; i < (q.v0 + q.nv) * 3; i += 3) { const k = key(i); let e = M.get(k); if (!e) M.set(k, e = [0, 0, 0]); const s = e[0] * n[i] + e[1] * n[i + 1] + e[2] * n[i + 2] < 0 ? -1 : 1; e[0] += n[i] * s; e[1] += n[i + 1] * s; e[2] += n[i + 2] * s; }
   for (const q of subs) if (x === 'm' ? q.x !== 'f' : q.x === 'f') for (let i = q.v0 * 3; i < (q.v0 + q.nv) * 3; i += 3) { const e = M.get(key(i)), mid = Math.abs(p[i]) < .0008 ? 0 : 1, l = Math.hypot(e[0] * mid, e[1], e[2]) || 1; n[i] = e[0] * mid / l; n[i + 1] = e[1] / l; n[i + 2] = e[2] / l; }
 }
-const unz = v => (v & 1) ? -((v + 1) >> 1) : v >> 1;
-
-export function build(k, B) {
+export function build(k, V, IX) {
   const { A, ITEMS } = data;
   const F = A.files[k], nv = F.nv, ni = F.nt * 3, subs = F.p, n = subs.length;
   const pos = new Float32Array(nv * 3), sid = new Float32Array(nv), aw = new Uint8Array(nv * 2).fill(255), idx = new Uint32Array(ni);
-  const pl = [0, 1, 2].map(a => a * 3 * nv), io = 9 * nv, ao = io + 3 * ni;
   let v0 = 0, i0 = 0;
   const axis = new Float32Array(n * 4), col = new Uint8Array(n * 8);
   subs.forEach((s, si) => {
     s.v0 = v0; s.i0 = i0; let q = [0, 0, 0];
     const mn = [9, 9, 9], mx = [-9, -9, -9], me = [0, 0, 0], ex = [0, 0, 0];
     for (let j = v0; j < v0 + s.nv; j++) {
-      for (let a = 0; a < 3; a++) { const o = pl[a]; q[a] += unz(B[o + j] | B[o + nv + j] << 8 | B[o + 2 * nv + j] << 16); }
+      q[0] = V[j * 4]; q[1] = V[j * 4 + 1]; q[2] = V[j * 4 + 2];
       const x = A.min[0] + q[0] * A.sc, y = A.min[2] + q[2] * A.sc, z = -(A.min[1] + q[1] * A.sc);
       pos[j * 3] = x; pos[j * 3 + 1] = y; pos[j * 3 + 2] = z; sid[j] = si;
       const p = [x, y, z]; for (let a = 0; a < 3; a++) { me[a] += p[a]; if (p[a] < mn[a]) mn[a] = p[a]; if (p[a] > mx[a]) mx[a] = p[a]; }
-      if (k === 'fasten') aw[j * 2 + 1] = 0; else { aw[j * 2] = B[ao + j]; aw[j * 2 + 1] = B[ao + nv + j]; }
+      aw[j * 2] = V[j * 4 + 3] & 255; aw[j * 2 + 1] = V[j * 4 + 3] >> 8;
     }
-    let r = 0; for (let j = i0; j < i0 + s.nt * 3; j++) { r += unz(B[io + j] | B[io + ni + j] << 8 | B[io + 2 * ni + j] << 16); idx[j] = r + v0; }
+    idx.set(IX.subarray(i0, i0 + s.nt * 3), i0);
     for (let a = 0; a < 3; a++) me[a] /= s.nv;
     s.mn = mn; s.mx = mx;
     // huvudriktning (potensmetoden på kovariansen)

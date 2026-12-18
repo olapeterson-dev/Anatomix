@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomix</title>
+<meta name="claude:search" content="Anatomix is an interactive 3D atlas of the human body in Swedish. Scroll to zoom toward any point. Pick a system such as muscles, skeleton, nerves or vessels, zoom from the whole body to a limb to a joint, and click any part to read its Swedish and Latin name, function, origin, insertion and nerve. Switch between man and woman, peel muscle layers and search. Light studio look with oxblood accents; similar to an anatomy atlas or body explorer.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <button id="home" class="brand">Anatomix</button>
+  <nav id="crumbs" aria-label="Plats i kroppen"></nav>
+  <div class="find">
+    <input id="q" type="search" placeholder="Sök på svenska eller latin" autocomplete="off" aria-label="Sök kroppsdel" aria-controls="hits">
+    <ul id="hits" hidden></ul>
+  </div>
+</header>
+<main>
+  <aside id="systems" aria-label="Visa system">
+    <div id="syslist"></div>
+    <div class="tools">
+      <div class="layer" id="layerbox">
+        <label for="layer">Muskellager <output id="layerout">Ytligast</output></label>
+        <input id="layer" type="range" min="1" max="6" value="1" step="1">
+      </div>
+      <fieldset class="seg" id="labels"><legend>Etiketter</legend>
+        <button data-v="sv" aria-pressed="true">Svenska</button><button data-v="la" aria-pressed="false">Latin</button><button data-v="" aria-pressed="false">Av</button>
+      </fieldset>
+      <button id="about" class="link">Om modellen</button>
+    </div>
+  </aside>
+  <section id="stage" aria-label="3D-modell av kroppen">
+    <canvas id="c" tabindex="0" aria-label="Kroppen i 3D. Dra för att flytta, högerklicka och dra för att vrida, scrolla för att zooma."></canvas>
+    <svg id="lead" aria-hidden="true"></svg>
+    <div id="tags"></div>
+    <div id="tip" hidden></div>
+    <div id="sexbox" class="seg" role="group" aria-label="Kön">
+      <button data-v="m" aria-pressed="true">Man</button><button data-v="f" aria-pressed="false">Kvinna</button>
+    </div>
+    <div id="views" role="group" aria-label="Vy">
+      <button data-v="0">Framifrån</button><button data-v="180">Bakifrån</button><button data-v="90">Från sidan</button>
+    </div>
+    <button id="back" hidden>Tillbaka</button>
+    <div id="rail" aria-label="Höjd på kroppen">
+      <button id="zin" aria-label="Zooma in">+</button>
+      <div id="track"><ol></ol><span id="knob" role="slider" tabindex="0" aria-label="Höjd" aria-valuemin="0" aria-valuemax="180" aria-valuenow="88"></span></div>
+      <button id="zout" aria-label="Zooma ut">−</button>
+    </div>
+    <p id="hint"><span class="d">Scrolla för att zooma · Dra för att flytta · Högerklick och dra för att vrida</span><span class="t">Dra för att flytta · två fingrar vrider och zoomar</span></p>
+    <div id="restore" hidden><span></span><button>Visa allt igen</button></div>
+    <div id="load"><p>Hämtar kroppen</p><div><i></i></div><small>0 %</small></div>
+  </section>
+  <aside id="panel" aria-live="polite"><button id="grip" aria-label="Fäll ut eller ihop informationen"></button><div id="info"></div></aside>
+</main>
+<dialog id="dlg">
+  <h2>Om modellen</h2>
+  <p>Formerna kommer från <a href="https://www.z-anatomy.com">Z-Anatomy</a>, som bygger på <a href="https://lifesciencedb.jp/bp3d/">BodyParts3D</a> (© The Database Center for Life Science). De är bearbetade: förenklade, omfärgade och anpassade.</p>
+  <p>Originalmodellen är en man. Kvinnan är samma modell med anpassade proportioner, till exempel smalare axlar och bredare bäcken. Modellen är neutral och visar inga könsorgan. Kvinnans urinrör är ritat för Anatomix. Små skillnader i skelett och muskler mellan könen visas alltså inte exakt.</p>
+  <p>De latinska namnen följer i huvudsak Terminologia Anatomica. Texterna är skrivna för lärande och ersätter inte kurslitteratur eller medicinsk rådgivning.</p>
+  <p>Modelldata i Anatomix delas vidare under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>.</p>
+  <form method="dialog"><button class="solid">Stäng</button></form>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

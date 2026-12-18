@@ -53,8 +53,15 @@ function search(v) {
   SUBS.forEach(p => { if (r.some(a => a.i === p.i && a.gid == null)) return; const s = Math.max(sc(p.l), p.n ? sc(p.n) : 0); if (s) r.push({i:p.i, gid:p.gid, s, t:p.n || ITEMS[p.i].n, l:p.l}); });
   Object.entries(REG).forEach(([k, g]) => { const s = Math.max(sc(g.n), sc(g.l)); if (s >= 3 && k !== 'kropp') r.push({r:k, s:s + 2, t:g.n, l:g.l}); });
   hits = r.sort((a, b) => b.s - a.s || a.t.length - b.t.length).slice(0, 30); hi = 0;
-  ul.innerHTML = hits.length ? hits.map((h, i) => `<li><button data-h="${i}" class="${i ? '' : 'on'}">${esc(h.t)}<em lang="la">${esc(h.l)}</em></button></li>`).join('') : `<p>Inget heter "${esc(v)}". Prova ett kortare ord eller det latinska namnet.</p>`;
+  ul.innerHTML = hits.length ? hits.map((h, i) => `<li><button data-h="${i}" class="${i ? '' : 'on'}">${esc(h.t)}<em lang="la">${esc(h.l)}</em></button></li>`).join('') : noHit(v, q);
   ul.hidden = false;
+}
+function noHit(v, q) {   // föreslå närmaste namn
+  const d = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; };
+  let best = null, bd = 1e9;
+  ITEMS.forEach((it, i) => { for (const t of [it.n, it.l]) { const w = fold(t).slice(0, q.length + 2), s = d(q, w); if (s < bd) { bd = s; best = i; } } });
+  hits = best != null && bd <= Math.max(2, q.length / 3) ? [{i:best, t:ITEMS[best].n, l:ITEMS[best].l}] : [];
+  return `<p>Inget heter "${esc(v)}".${hits.length ? ` Menade du <button class="sug" data-h="0">${esc(ITEMS[best].n)}</button>?` : ' Sök på ett kortare ord, till exempel "lår" eller "nerv".'}</p>`;
 }
 function openHit(h) { if (!h) return; $('#hits').hidden = true; $('#q').blur(); $('#q').value = ''; h.r ? go(h.r) : openItem(h.i, h.gid); }
 $('#q').oninput = e => search(e.target.value);

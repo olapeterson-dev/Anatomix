@@ -44,7 +44,8 @@ function info() {
     SUBS.forEach(s => { if (st.on.has(s.sys) && sexOk(s) && s.rg & m) (seen[s.sys] ??= new Set()).add(s.i); });
     const body = st.reg === 'kropp';
     el.innerHTML = `<h1>${q.n}</h1><p class="lat la" lang="la">${q.l}</p>${REG[st.reg].side ? `<p class="where">${sideTxt(st.side)[0].toUpperCase() + sideTxt(st.side).slice(1)}</p>` : ''}
-      <p class="d">${body ? `Klicka på kroppen för att gå närmare, först till en kroppsdel och sedan till enskilda muskler, ben, kärl och nerver. Dra för att flytta dig och högerklicka och dra för att vrida (på mobil: två fingrar). Scrolla eller nyp för att zooma dit du pekar.` : q.d}</p>
+      <p class="d">${body ? `Klicka på en kroppsdel för att gå närmare. Scrolla för att zooma dit du pekar, dra för att flytta och högerklicka och dra för att vrida.` : q.d}</p>
+      ${body ? tryList() : ''}
       ${q.sub ? `<div class="places">${q.sub.map(r => `<button data-go="${r}">${REG[r].n}</button>`).join('')}</div>` : ''}
       ${sysOn.filter(k => seen[k]).map(k => { const L = [...seen[k]]; return `<h2>${SYS[k].n} <small>${L.length}</small></h2>${list(L, body || L.length > 24)}`; }).join('')}`;
   }
@@ -85,3 +86,10 @@ $('#info').onclick = e => {
   else if (d.a === 'hide') { const s = st.sel; SUBS.forEach(q => q.i === s.i && st.hid.add(q.gid * 2 + (q.m ? s.side : 0))); st.sel = null; st.iso = st.att = st.xr = false; apply(); info(); }
   else if (d.a === 'other') { const s = st.sel; st.side = 1 - s.side; select(SUBS[s.gid], 1 - s.side, true); }
 };
+
+// Konkreta förslag att börja med, i stället för en välkomsttext
+const TRY = [['Knät med korsbanden', 'go:kna'], ['Hjärtats vänstra kammare', 'Vänster kammare'], ['Rotatorkuffen', 'Övre skulderkamsmuskeln'], ['Ischiasnerven', 'Ischiasnerven'], ['Handens skelett', 'go:hand']];
+function tryList() {
+  const b = TRY.map(([t, k]) => k.startsWith('go:') ? `<button data-go="${k.slice(3)}">${t}</button>` : byName[k] != null ? `<button data-open="${byName[k]}">${t}</button>` : '').join('');
+  return `<div class="try"><p>Börja till exempel med</p>${b}</div>`;
+}

@@ -23,4 +23,4 @@ function fromHash() { const m = location.hash.slice(1).match(/^([a-z]+?)(-vanste
     console.error(e); $('#load').style.opacity = 1; $('#load p').textContent = 'Modellen kunde inte hämtas'; $('#load small').textContent = 'Kontrollera uppkopplingen och ladda om sidan.';
   }
 })();
-function info0() { $('#info').innerHTML = `<h1>${REG.kropp.n}</h1><p class="lat la" lang="la">${REG.kropp.l}</p><p class="d">Klicka på kroppen för att gå närmare, först till en kroppsdel och sedan till enskilda muskler, ben, kärl och nerver. Dra för att flytta dig och högerklicka och dra för att vrida (på mobil: två fingrar). Scrolla eller nyp för att zooma dit du pekar.</p>`; }
+function info0() { $('#info').innerHTML = `<h1>${REG.kropp.n}</h1><p class="lat la" lang="la">${REG.kropp.l}</p><p class="d">Laddar modellen. Klicka sedan på en kroppsdel för att gå närmare.</p>`; }

@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anatomix</title>
+<meta name="theme-color" content="#f8f5ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1b16" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<script>try{var t=localStorage.getItem('anatomix-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch{}</script>
 <meta name="claude:search" content="Anatomix is an interactive 3D atlas of the human body in Swedish. Scroll to zoom toward any point. Pick a system such as muscles, skeleton, nerves or vessels, zoom from the whole body to a limb to a joint, and click any part to read its Swedish and Latin name, function, origin, insertion and nerve. Switch between man and woman, peel muscle layers and search. Light studio look with oxblood accents; similar to an anatomy atlas or body explorer.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
@@ -14,8 +18,8 @@
   <button id="home" class="brand">Anatomix</button>
   <nav id="crumbs" aria-label="Plats i kroppen"></nav>
   <div class="find">
-    <input id="q" type="search" placeholder="Sök på svenska eller latin" autocomplete="off" aria-label="Sök kroppsdel" aria-controls="hits">
-    <ul id="hits" hidden></ul>
+    <input id="q" type="search" placeholder="Sök på svenska eller latin" autocomplete="off" role="combobox" aria-label="Sök kroppsdel" aria-controls="hits" aria-expanded="false" aria-autocomplete="list">
+    <ul id="hits" role="listbox" hidden></ul>
   </div>
 </header>
 <main>
@@ -27,10 +31,16 @@
         <label for="layer">Muskellager <output id="layerout">Ytligast</output></label>
         <input id="layer" type="range" min="1" max="6" value="1" step="1">
       </div>
-      <fieldset class="seg" id="labels"><legend>Etiketter</legend>
-        <button data-v="sv" aria-pressed="true">Svenska</button><button data-v="la" aria-pressed="false">Latin</button><button data-v="" aria-pressed="false">Av</button>
-      </fieldset>
-      <button id="about" class="link">Om modellen</button>
+      <button id="mtools" aria-expanded="false" aria-controls="mopts" aria-label="Etiketter, tema och om modellen">Alternativ</button>
+      <div id="mopts" class="opts">
+        <fieldset class="seg" id="labels"><legend>Etiketter</legend>
+          <button data-v="sv" aria-pressed="true">Svenska</button><button data-v="la" aria-pressed="false">Latin</button><button data-v="" aria-pressed="false">Av</button>
+        </fieldset>
+        <fieldset class="seg" id="themebox"><legend>Tema</legend>
+          <button data-v="" aria-pressed="true">Auto</button><button data-v="light" aria-pressed="false">Ljust</button><button data-v="dark" aria-pressed="false">Mörkt</button>
+        </fieldset>
+        <button id="about" class="link">Om modellen</button>
+      </div>
     </div>
   </aside>
   <section id="stage" aria-label="3D-modell av kroppen">
@@ -51,7 +61,11 @@
       <button id="zout" aria-label="Zooma ut">−</button>
     </div>
     <p id="hint"><span class="d">Scrolla för att zooma · Dra för att flytta · Högerklick och dra för att vrida</span><span class="t">Dra för att flytta · två fingrar vrider och zoomar</span></p>
-    <div id="restore" hidden><span></span><button>Visa allt igen</button></div>
+    <div id="badges">
+      <div id="attleg" hidden><span><i style="--k:#d2372c"></i>Ursprung</span><span><i style="--k:#2f6fb5"></i>Fäste</span></div>
+      <div id="pinned" hidden><span></span><button>Rensa fästa</button></div>
+      <div id="restore" hidden><span></span><button>Visa allt igen</button></div>
+    </div>
     <div id="load"><p>Hämtar kroppen</p><div><i></i></div><small>0 %</small></div>
   </section>
   <aside id="panel"><button id="grip" aria-label="Dra upp eller ned informationen"></button><button class="fold" id="rfold" aria-expanded="true" aria-label="Dölj informationspanelen"><svg viewBox="0 0 8 12"><path d="M1.5 1l5 5-5 5"/></svg></button><button id="ptitle" aria-label="Visa informationspanelen"></button><div id="info" aria-live="polite"></div></aside>
@@ -62,6 +76,7 @@
   <p>Originalmodellen är en man. Kvinnan är samma modell med anpassade proportioner, till exempel smalare axlar och bredare bäcken. Modellen är neutral och visar inga könsorgan. Kvinnans urinrör är ritat för Anatomix. Små skillnader i skelett och muskler mellan könen visas alltså inte exakt.</p>
   <p>De latinska namnen följer i huvudsak Terminologia Anatomica. Texterna är skrivna för lärande och ersätter inte kurslitteratur eller medicinsk rådgivning.</p>
   <p>Modelldata i Anatomix delas vidare under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.sv">CC BY-SA 4.0</a>.</p>
+  <p class="keys"><strong>Tangentbord:</strong> <kbd>/</kbd> sök · <kbd>Esc</kbd> tillbaka · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> vy · <kbd>0</kbd>/<kbd>R</kbd> hela kroppen · <kbd>+</kbd>/<kbd>−</kbd> zooma</p>
   <form method="dialog"><button class="solid">Stäng</button></form>
 </dialog>
 <script type="module" src="js/main.js"></script>

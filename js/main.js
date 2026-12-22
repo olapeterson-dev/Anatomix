@@ -11,12 +11,11 @@ const FILES = [
   'ritning', 'navigering', 'granssnitt', 'kontroller', 'start',
 ];
 
-for (const f of FILES) {
-  await new Promise((ok, fail) => {
-    const s = document.createElement('script');
-    s.src = `js/${f}.js`;
-    s.onload = ok;
-    s.onerror = () => fail(new Error(`Kunde inte ladda js/${f}.js`));
-    document.head.append(s);
-  });
-}
+await Promise.all(FILES.map(f => new Promise((ok, fail) => {
+  const s = document.createElement('script');
+  s.src = `js/${f}.js`;
+  s.async = false;
+  s.onload = ok;
+  s.onerror = () => fail(new Error(`Kunde inte ladda js/${f}.js`));
+  document.head.append(s);
+})));

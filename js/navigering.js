@@ -4,13 +4,70 @@
 
 /* ---------- Navigering ---------- */
 
-function go(r, side = st.side, keep) {
+let fromPop = false, lastUrl = '';
+function buildHash() {
+  const base = st.reg === 'kropp' ? '' : st.reg + (REG[st.reg].side && st.side ? '-vanster' : '');
+  const p = new URLSearchParams();
+  if (st.sel) {
+    p.set('del', st.sel.i);
+    if (st.sel.gid != null) p.set('gid', st.sel.gid);
+    if (st.sel.m && st.sel.side) p.set('sida', 'v');
+  }
+  const sys = [...st.on].filter(k => SYS[k]).sort().join(',');
+  if (sys && sys !== 'musk,skel') p.set('sys', sys);
+  if (st.sex === 'f') p.set('kon', 'f');
+  if (st.on.has('musk') && st.layer > 1) p.set('lager', st.layer);
+  const qs = p.toString();
+  if (!base && !qs) return '';
+  return '#' + (base || 'kropp') + (qs ? '?' + qs : '');
+}
+function syncUrl(push = false) {
+  if (fromPop) return;
+  const h = buildHash();
+  if ((location.hash || '') === h) { lastUrl = h; return; }
+  const url = h || location.pathname + location.search;
+  lastUrl = h;
+  try { push ? history.pushState(null, '', url) : history.replaceState(null, '', url); } catch { if (h) location.hash = h; }
+}
+function parseHash() {
+  const raw = location.hash.slice(1);
+  const [base, qs] = raw.split('?');
+  const m = base.match(/^([a-z]+?)(-vanster)?$/);
+  const reg = m && REG[m[1]] ? m[1] : 'kropp';
+  const side = m && m[2] ? 1 : 0;
+  const p = new URLSearchParams(qs || '');
+  const del = p.has('del') && /^\d+$/.test(p.get('del')) ? +p.get('del') : null;
+  const gid = p.has('gid') && /^\d+$/.test(p.get('gid')) ? +p.get('gid') : null;
+  const selSide = p.get('sida') === 'v' ? 1 : side;
+  const sys = p.has('sys') ? p.get('sys').split(',').filter(k => SYS[k]) : null;
+  const sex = p.get('kon') === 'f' ? 'f' : 'm';
+  const layer = p.has('lager') ? Math.min(6, Math.max(1, +p.get('lager') || 1)) : 1;
+  return { reg, side, del, gid, selSide, sys: sys?.length ? sys : null, sex, layer };
+}
+async function applyHash() {
+  if (!A || (location.hash || '') === lastUrl) return;
+  lastUrl = location.hash || '';
+  const h = parseHash();
+  fromPop = true;
+  try {
+    if (h.sex !== st.sex) { st.sex = h.sex; st.sexT = h.sex === 'f' ? 1 : 0; }
+    st.on = new Set(h.sys || ['musk', 'skel']);
+    st.layer = st.on.has('musk') ? h.layer : 1;
+    need();
+    if (h.del != null && ITEMS[h.del]) {
+      await openItem(h.del, h.gid, h.selSide, { keepSys: !!h.sys, keepLayer: h.layer > 1, noPush: true });
+    } else {
+      go(h.reg, h.side, false, true);
+    }
+  } finally { fromPop = false; }
+}
+
+function go(r, side = st.side, keep, noPush) {
   free = false;
-  st.reg = r; st.side = REG[r].side ? side : st.side; st.layer = 1;
+  st.reg = r; st.side = REG[r].side ? side : st.side; if (!keep && !noPush) st.layer = 1;
   if (!keep) { st.sel = null; st.iso = st.att = st.xr = false; }
   flyTo(regCam(r)); apply(); info();
-  const h = r === 'kropp' ? '' : '#' + r + (REG[r].side && st.side ? '-vanster' : '');
-  try { history.replaceState(null, '', h || location.pathname + location.search); } catch { if (h) location.hash = h; }
+  syncUrl(!noPush);
 }
 function nearestReg(h, p) {
   const [x, y, z] = p, side = h.side;
@@ -21,7 +78,7 @@ function nearestReg(h, p) {
 }
 function click(x, y) {
   const h = pick(x, y);
-  if (!h) { if (st.sel) { st.sel = null; st.iso = st.att = st.xr = false; apply(); info(); } return; }
+  if (!h) { if (st.sel) { st.sel = null; st.iso = st.att = st.xr = false; apply(); info(); syncUrl(true); } return; }
   const p = hitPoint(h, x, y), q = REG[st.reg];
   if (free && q.sub && C.d < fitDist(q.h, q.w) * .8) {
     const r = nearestReg(h, p) || st.reg; let f = r;
@@ -43,10 +100,10 @@ function homeReg(s) {   // minsta område som rymmer delen
   if (ups.size === 1) return rs.length === 2 && s.a < 140 ? rs[0] : [...ups][0];
   return sz[1] > .75 ? 'kropp' : near(ups);
 }
-async function select(s, side = 0, focus) {
+async function select(s, side = 0, focus, noPush) {
   const same = st.sel && st.sel.gid === s.gid && st.sel.side === side;
   st.sel = {...s, side, oneSide:true, gid:s.gid, i:s.i}; if (!same) st.att = st.xr = false;
-  apply(); info();
+  apply(); info(); syncUrl(!noPush);
   if (focus) { st.auto = true; focusOn(s, side); } else st.auto = false;
   if (small()) $('#panel').classList.remove('up');
 }
@@ -63,31 +120,38 @@ function focusOn(s, side) {
   if (Math.abs(az) < 22) az *= .6;
   flyTo({t, d:fitDist(hh, ww), az, el:4}, 900);
 }
-async function openItem(i, gid, side = st.side) {      // från sökning, listor och länkar
+async function openItem(i, gid, side = st.side, opts = {}) {      // från sökning, listor och länkar
+  if (!ITEMS?.[i]) return;
   const sys = ITEMS[i].s;
   let s0 = SUBS.find(q => gid != null ? q.gid === gid : q.i === i && sexOk(q)) || SUBS.find(q => q.i === i);
+  if (!s0) return;
   if (s0.x && s0.x !== st.sex) setSex(s0.x);
   await fetchSys(sys);
-  if (!st.on.has(sys) || (SYS[sys].ctx && (st.on.has('musk') || st.on.has('hud')))) solo(sys, true);
+  if (!opts.keepSys && (!st.on.has(sys) || (SYS[sys].ctx && (st.on.has('musk') || st.on.has('hud'))))) solo(sys, true);
   if (gid == null) s0 = G[sys].subs.filter(q => q.i === i && sexOk(q)).sort((a, b) => b.a - a.a)[0] || s0;
   const r = homeReg(s0); st.reg = r; if (REG[r].side && s0.m) st.side = side; else if (s0.m && !REG[r].side) side = side || 0;
   if (!s0.m) side = 0;
-  st.iso = st.att = st.xr = false; st.layer = sys === 'musk' ? ITEMS[i].ly || 1 : sys === 'skel' && st.on.has('musk') ? 6 : 1; st.hid.clear();
-  if (st.layer === 6 && sys === 'skel') { solo('skel', true); st.layer = 1; }
-  select(s0, side, true);
+  st.iso = st.att = st.xr = false;
+  if (!opts.keepLayer) st.layer = sys === 'musk' ? ITEMS[i].ly || 1 : sys === 'skel' && st.on.has('musk') ? 6 : 1;
+  st.hid.clear();
+  if (!opts.keepSys && st.layer === 6 && sys === 'skel') { solo('skel', true); st.layer = 1; }
+  select(s0, side, true, opts.noPush);
 }
 function solo(k, quiet) {
   st.solo = k; st.on = new Set([k, ...(SYS[k].with || [])]);
   if (k === 'hud') st.on = new Set(['hud']);
   if (st.layer > 1 && !st.on.has('musk')) st.layer = 1;
-  need(); if (!quiet) { if (st.sel && !st.on.has(ITEMS[st.sel.i].s)) { st.sel = null; st.iso = st.att = st.xr = false; } apply(); info(); }
+  need(); if (!quiet) { if (st.sel && !st.on.has(ITEMS[st.sel.i].s)) { st.sel = null; st.iso = st.att = st.xr = false; } apply(); info(); syncUrl(); }
 }
 function need() {
-  const w = [...st.on]; if (!['musk', 'hud', 'skel'].some(k => st.on.has(k))) w.push('hud', 'skel'); if (st.on.has('musk') || st.on.has('hud')) w.push('sinne');
+  const w = new Set(st.on);
+  for (const pk of st.pin) { const s = ITEMS?.[pk >> 1]?.s; if (s) w.add(s); }
+  if (!['musk', 'hud', 'skel'].some(k => st.on.has(k))) { w.add('hud'); w.add('skel'); }
+  if (st.on.has('musk') || st.on.has('hud')) w.add('sinne');
   w.forEach(k => fetchSys(k).catch(() => { const l = $('#restore'); l.hidden = false; l.firstElementChild.textContent = `${SYS[k].n} kunde inte hämtas.`; }));
 }
 function setSex(v) {
   st.sex = v; st.sexT = v === 'f' ? 1 : 0;
   if (st.sel && !sexOk(st.sel)) { st.sel = null; st.iso = st.att = st.xr = false; }
-  if (!st.sel) flyTo(regCam(st.reg), 700); apply(); info();
+  if (!st.sel) flyTo(regCam(st.reg), 700); apply(); info(); syncUrl();
 }

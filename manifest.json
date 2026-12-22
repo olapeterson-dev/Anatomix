@@ -1,0 +1,10 @@
+{
+  "name": "Anatomix",
+  "short_name": "Anatomix",
+  "description": "Interaktiv 3D-atlas över människokroppen på svenska och latin.",
+  "lang": "sv",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e6ddcb",
+  "theme_color": "#f8f5ee"
+}

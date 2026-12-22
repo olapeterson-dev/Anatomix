@@ -7,33 +7,45 @@
 function setPass(ids) {
   for (const k in G) for (const p of [0, 1, 2, 3]) { const v = ids ? p === 3 && G[k].op && k !== 'fasten' : p === 0 ? G[k].op : p < 3 && G[k].gh; G[k].m[p].forEach(m => m.visible = !!v); }
 }
-let last = 0;
+let last = 0, raf = 0;
+function wake() {
+  if (raf || !R) return;
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+}
 function frame(now) {
-  requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  raf = 0;
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   const moved = stepCam(now, dt), stM = stepStates(dt);
-  if (st.sexV !== st.sexT) { const e = st.sexT - st.sexV; st.sexV = calm || Math.abs(e) < .004 ? st.sexT : st.sexV + e * (1 - Math.exp(-dt * 6)); U.uSex.value = st.sexV; dirty = true; unsettle(); }
+  let sexM = false;
+  if (st.sexV !== st.sexT) { const e = st.sexT - st.sexV; st.sexV = calm || Math.abs(e) < .004 ? st.sexT : st.sexV + e * (1 - Math.exp(-dt * 6)); U.uSex.value = st.sexV; dirty = true; sexM = true; unsettle(); }
   if (moved || stM) { dirty = true; stillAt = now; }
   if (moved || dirty) railShow();
   if (dirty) { dirty = false; place(); setPass(false); R.setRenderTarget(null); R.render(scene, cam); }
   else if (!settled && now - stillAt > 130 && A && !ptr.size) settle();
+  if (!raf && (moved || stM || sexM || dirty || (!settled && A && !ptr.size))) raf = requestAnimationFrame(frame);
 }
-function unsettle() { settled = false; stillAt = performance.now(); $('#stage').classList.add('still-no'); }
+function unsettle() { settled = false; stillAt = performance.now(); $('#stage').classList.add('still-no'); wake(); }
 
 const rt1 = new THREE.WebGLRenderTarget(1, 1), px1 = new Uint8Array(4);
 function pick(x, y) {
+  if (!R) return null;
   place(); cam.setViewOffset(W, H, x, y, 1, 1); cam.updateProjectionMatrix();
-  setPass(true); R.setRenderTarget(rt1); R.clear(); R.render(scene, cam); R.readRenderTargetPixels(rt1, 0, 0, 1, 1, px1); R.setRenderTarget(null); dirty = true;
-  const id = px1[0] + px1[1] * 256 + px1[2] * 65536; place();
+  setPass(true); R.setRenderTarget(rt1); R.clear(); R.render(scene, cam); R.readRenderTargetPixels(rt1, 0, 0, 1, 1, px1); R.setRenderTarget(null);
+  setPass(false); place();
+  const id = px1[0] + px1[1] * 256 + px1[2] * 65536;
   return id ? {s:SUBS[(id - 1) >> 1], side:(id - 1) & 1} : null;
 }
+const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _o = new THREE.Vector3();
 function hitPoint(h, x, y) {   // närmaste träff på den valda delen
-  const ray = new THREE.Raycaster(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), o = new THREE.Vector3();
-  ray.setFromCamera(new THREE.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
-  const g = G[h.s.sys], m = h.side ? -1 : 1; let best = 1e9, bp = null;
-  const P = (i, v) => v.set(...warp([g.pos[i * 3] * m, g.pos[i * 3 + 1], g.pos[i * 3 + 2]], st.sexV));
-  for (let i = h.s.i0; i < h.s.i0 + h.s.nt * 3; i += 3) if (ray.ray.intersectTriangle(P(g.idx[i], a), P(g.idx[i + 1], b), P(g.idx[i + 2], c), false, o)) { const d = o.distanceTo(cam.position); if (d < best) { best = d; bp = o.toArray(); } }
-  if (!bp) bp = warp([0, 1, 2].map(i => (h.s.mn[i] + h.s.mx[i]) / 2 * (i ? 1 : m)), st.sexV);
+  _ndc.set(x / W * 2 - 1, 1 - y / H * 2);
+  _ray.setFromCamera(_ndc, cam);
+  const g = G[h.s.sys], m = h.side ? -1 : 1, sv = st.sexV; let best = 1e9, bp = null;
+  const P = sv
+    ? (i, v) => v.set(...warp([g.pos[i * 3] * m, g.pos[i * 3 + 1], g.pos[i * 3 + 2]], sv))
+    : (i, v) => v.set(g.pos[i * 3] * m, g.pos[i * 3 + 1], g.pos[i * 3 + 2]);
+  for (let i = h.s.i0; i < h.s.i0 + h.s.nt * 3; i += 3) if (_ray.ray.intersectTriangle(P(g.idx[i], _a), P(g.idx[i + 1], _b), P(g.idx[i + 2], _c), false, _o)) { const d = _o.distanceTo(cam.position); if (d < best) { best = d; bp = _o.toArray(); } }
+  if (!bp) bp = warp([0, 1, 2].map(i => (h.s.mn[i] + h.s.mx[i]) / 2 * (i ? 1 : m)), sv);
   return bp;
 }
 

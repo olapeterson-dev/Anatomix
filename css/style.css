@@ -48,6 +48,8 @@ main{flex:1;display:grid;grid-template-columns:var(--lw,248px) minmax(0,1fr) var
 .sys.wait .tg span{border-color:var(--red);animation:pulse .8s infinite alternate}
 @keyframes pulse{to{opacity:.25}}
 .tools{padding:14px 24px 16px;border-top:1px solid var(--line);display:grid;gap:12px}
+#mtools{display:none}
+#mopts{display:contents}
 .layer label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
 .layer output{font-weight:400;color:var(--mute)}
 input[type=range]{appearance:none;width:100%;height:28px;background:none;margin:2px 0 0;cursor:pointer}
@@ -87,8 +89,13 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:0;backg
 #back{position:absolute;left:20px;top:18px;padding:8px 14px 8px 32px;background:var(--panel);border:1px solid var(--line);border-radius:0;font-size:15px}
 #back::before{content:"";position:absolute;left:15px;top:50%;width:7px;height:7px;border:solid var(--ink);border-width:0 0 1.6px 1.6px;transform:translateY(-50%) rotate(45deg)}
 #back:hover{background:var(--wash)}
-#restore{position:absolute;right:68px;top:18px;display:flex;gap:12px;align-items:baseline;font-size:15px;color:var(--mute)}
-#restore button{color:var(--red);font-weight:600;padding:8px 0}
+#badges{position:absolute;right:68px;top:18px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:2;pointer-events:none}
+#badges>*{pointer-events:auto}
+#restore,#pinned{display:flex;gap:12px;align-items:baseline;font-size:15px;color:var(--mute);background:var(--panel);border:1px solid var(--line);padding:4px 12px}
+#restore button,#pinned button{color:var(--red);font-weight:600;padding:4px 0}
+#attleg{display:flex;gap:14px;align-items:center;font-size:14px;background:var(--panel);border:1px solid var(--line);padding:6px 12px}
+#attleg span{display:flex;align-items:center;gap:6px}
+#attleg i{width:10px;height:10px;border-radius:2px;background:var(--k);flex:none}
 #rail{position:absolute;right:14px;top:66px;bottom:64px;width:40px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
 #rail>button{width:40px;height:40px;border:1px solid var(--line);background:var(--panel);border-radius:0;text-align:center;font-size:21px;line-height:1;flex:none}
 #rail>button:hover{border-color:var(--ink)}
@@ -152,6 +159,8 @@ details .rows{padding-bottom:10px}
 dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:540px;width:calc(100% - 32px);padding:28px;border-radius:0}
 dialog::backdrop{background:#0007}
 dialog h2{margin:0;font-size:24px}
+dialog .keys{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+dialog kbd{font:inherit;font-weight:600;color:var(--ink);background:var(--wash);border:1px solid var(--line);padding:0 5px}
 .solid{background:var(--ink);color:var(--panel);padding:10px 20px;border-radius:0}
 
 /* infällbara paneler */
@@ -161,11 +170,12 @@ dialog h2{margin:0;font-size:24px}
 .fold:hover{color:var(--ink);background:var(--wash)}
 #ptitle{display:none}
 body.lclosed main{--lw:52px!important}
-body.lclosed #systems{overflow:hidden;justify-content:flex-start}
+body.lclosed #systems{overflow:visible;justify-content:flex-start;z-index:4}
 body.lclosed #lfold{justify-content:center;padding:0}
 body.lclosed #lfold svg,body.rclosed #rfold svg{transform:scaleX(-1)}
-body.lclosed .sys .nm{font-size:0;justify-content:center;padding:5px 0;gap:0}
+body.lclosed .sys .nm{font-size:0;justify-content:center;padding:5px 0;gap:0;position:relative}
 body.lclosed .sys .nm i{width:14px;height:14px}
+body.lclosed .sys .nm:hover::after,body.lclosed .sys .nm:focus-visible::after{content:attr(data-name);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:14px;font-weight:500;white-space:nowrap;background:var(--ink);color:var(--panel);padding:5px 10px;pointer-events:none;z-index:10}
 body.lclosed .sys .tg,body.lclosed .tools{display:none}
 body.rclosed main{--rw:52px!important}
 body.rclosed #panel{overflow:hidden}
@@ -184,8 +194,12 @@ body.rclosed #ptitle:hover{color:var(--red)}
   #syslist{display:flex;overflow-x:auto;padding:0 8px;scrollbar-width:none}
   .sys{flex:none}.sys .nm{padding:0 10px;min-height:46px;gap:8px;white-space:nowrap}
   .sys .tg{display:none}.sys.on .nm{box-shadow:inset 0 -3px var(--ink)}
-  .tools{position:absolute;top:100%;right:0;left:0;border:0;padding:8px 16px;display:flex;gap:16px;align-items:center;pointer-events:none}
-  .tools>*{pointer-events:auto}.tools .seg,.tools .link{display:none}
+  .tools{position:absolute;top:100%;right:0;left:0;border:0;padding:8px 16px;display:flex;gap:12px;align-items:flex-start;pointer-events:none}
+  .tools>*{pointer-events:auto}
+  #mtools{display:block;background:var(--panel);border:1px solid var(--line);padding:6px 12px;font-size:14px;font-weight:500}
+  #mtools[aria-expanded=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  #mopts{display:none;position:absolute;left:16px;top:calc(100% + 2px);width:min(264px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);padding:14px 16px;gap:12px;z-index:8}
+  #systems.mopen #mopts{display:grid}
   .layer{width:196px;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:5px 12px 0}.layer label{font-size:14px}
   #stage{position:absolute;inset:47px 0 34%}
   #panel{position:absolute;z-index:5;left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);height:34%;transition:height .3s cubic-bezier(.3,.8,.3,1);padding-top:22px}
@@ -198,7 +212,7 @@ body.rclosed #ptitle:hover{color:var(--red)}
   #info{padding:8px 16px 32px}#info h1{font-size:25px}#info .lat{font-size:19px}
   #sexbox{left:12px;bottom:12px}#sexbox button{min-width:64px}
   #views{right:12px;bottom:8px;gap:12px}#views button{font-size:14px}
-  #back{left:12px;top:10px}#rail{right:6px;top:84px;bottom:56px}#rail li button{display:none}#rail>button{width:36px;height:36px}#hint{top:auto;bottom:62px;max-width:calc(100% - 80px);font-size:13px;white-space:nowrap}#restore{left:12px;right:auto;top:56px}#restore span{display:none}
+  #back{left:12px;top:10px}#rail{right:6px;top:84px;bottom:56px}#rail li button{display:none}#rail>button{width:36px;height:36px}#hint{top:auto;bottom:62px;max-width:calc(100% - 80px);font-size:13px;white-space:nowrap}#badges{left:12px;right:auto;top:56px;align-items:flex-start}#restore span,#pinned span{display:none}
   #tags button{font-size:13px;max-width:104px}#tags .big{font-size:16px}
   
 }

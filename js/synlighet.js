@@ -23,6 +23,7 @@ function apply() {
         let op = 0, gh = 0, hi = 0, dim = 0;
         if ((s.m || !d) && sexOk(s)) {
           const mine = sel && s.i === si && (!s.m || sel.side === d || !sel.oneSide);
+          const pinned = st.pin.has(s.i * 2 + (s.m ? d : 0));
           if (k === 'fasten') { op = st.att && sel && s.i === si && s.m && d === sel.side ? 1 : 0; }
           else {
             const reg = k === 'hud' || inReg(s, d);   // huden klipps aldrig av
@@ -37,6 +38,7 @@ function apply() {
             if (st.iso && !mine) { gh = k === 'skel' && reg ? .5 : gh && k !== 'skel' ? gh : 0; op = 0; if (k === 'hud') gh = reg ? .7 : 0; }
             if (st.xr && !mine && op) { op = 0; gh = k === 'skel' ? .8 : k === SUBS[sel.gid].sys ? .4 : 0; dim = 0; }
             if (st.att) { if (k === 'skel') { op = reg ? 1 : 0; gh = 0; dim = 0; } else if (mine) { op = 0; gh = 1; hi = .3; } else { op = 0; gh = 0; } }
+            if (pinned && !st.hid.has(s.gid * 2 + d) && !mine) { op = 1; gh = 0; dim = 0; }
           }
         }
         o.tgt.set([op, gh, hi, dim], (d * n + j) * 4);

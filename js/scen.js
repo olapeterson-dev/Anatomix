@@ -4,17 +4,30 @@
 
 /* ---------- Tillstånd ---------- */
 
-let A, ITEMS, byName = {}, SUBS = [];           // atlas, poster, alla delar
+let A, ITEMS, byName = {}, byNerve = {}, SUBS = []; // atlas, poster, alla delar
 const G = {};                                   // laddad geometri per system
-const st = { on:new Set(['musk','skel']), solo:'musk', sex:'m', sexT:0, sexV:0, reg:'kropp', side:0, sel:null, layer:1, iso:false, att:false, xr:false, hid:new Set(), lab:'sv' };
+const st = { on:new Set(['musk','skel']), solo:'musk', sex:'m', sexT:0, sexV:0, reg:'kropp', side:0, sel:null, layer:1, iso:false, att:false, xr:false, hid:new Set(), pin:new Set(), lab:'sv' };
 let free = false, dirty = true, animating = 0, stillAt = 0, settled = false;
 
 /* ---------- Scen ---------- */
 
 const canvas = $('#c');
-const R = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
-R.outputColorSpace = THREE.LinearSRGBColorSpace;      // shadern gör egen gammakorrektion
-R.setClearColor(0, 0);
+let R = null, glError = '';
+try {
+  R = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+  if (!R.capabilities.isWebGL2) { R.dispose(); R = null; glError = 'WebGL 2 krävs för att visa 3D-modellen.'; }
+  else {
+    R.outputColorSpace = THREE.LinearSRGBColorSpace;      // shadern gör egen gammakorrektion
+    R.setClearColor(0, 0);
+  }
+} catch { glError = 'Kunde inte starta 3D-grafik (WebGL).'; }
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  $('#load').style.opacity = 1; $('#load p').textContent = '3D-grafiken tappade kontakten'; $('#load small').textContent = 'Försöker återställa…';
+});
+canvas.addEventListener('webglcontextrestored', () => {
+  $('#load').style.opacity = 0; dirty = true; if (typeof wake === 'function') wake();
+});
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .05, 12);
 let W = 1, H = 1;
 const U = { uSex:{value:0}, uBg:{value:new THREE.Color()}, uSel:{value:new THREE.Color()}, uKey:{value:new THREE.Vector3()}, uDark:{value:0} };

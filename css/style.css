@@ -3,7 +3,7 @@
   --line:light-dark(#d3c9b5,#38322a);--red:light-dark(#9c2420,#e8786c);--wash:light-dark(#efe9dc,#29241d);--on:light-dark(#ffffff,#1a0d0b)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
